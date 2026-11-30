@@ -93,13 +93,26 @@ NAMA_RAMAH = {
 }
 
 
+SINGKAT_KOLOM = {"DeviceProtection": "DeviceProt.", "PaperlessBilling": "Paperless", "InternetService": "Internet",
+                 "PaymentMethod": "Bayar", "OnlineSecurity": "OnlineSec.", "OnlineBackup": "OnlineBkp.",
+                 "StreamingMovies": "StreamMovies"}
+SINGKAT_NILAI = {"Month-to-month": "Bulanan", "One year": "1 tahun", "Two year": "2 tahun", "Fiber optic": "Fiber",
+                 "Electronic check": "E-check", "Mailed check": "Cek pos", "Bank transfer (automatic)": "Transfer bank",
+                 "Credit card (automatic)": "Kartu kredit", "No internet service": "Tanpa internet",
+                 "No phone service": "Tanpa telepon"}
+
+
 def nama_fitur(n):
     n = n.split("__", 1)[1]
     if n in NAMA_RAMAH:
         return NAMA_RAMAH[n]
     for c in ft.FITUR_KATEGORIKAL:
         if n.startswith(c + "_"):
-            return f"{c} = {n[len(c) + 1:]}"
+            nilai = n[len(c) + 1:]
+            label = f"{c} = {nilai}"
+            if len(label) > 19:  # label panjang terpotong di grafik, jadi dipersingkat
+                label = f"{SINGKAT_KOLOM.get(c, c)} = {SINGKAT_NILAI.get(nilai, nilai)}"
+            return label
     return n
 
 
@@ -168,7 +181,7 @@ with tab1:
         k1.metric("Skor risiko churn", f"{skor:.1%}")
         k2.metric("Ambang keputusan model", f"{THR:.1%}")
         manfaat = skor * ASUMSI["rasio_berhasil"] * ASUMSI["nilai_pelanggan"] - ASUMSI["biaya_tawaran"]
-        k3.metric("Estimasi manfaat bersih penawaran retensi", f"${manfaat:,.0f}")
+        k3.metric("Estimasi manfaat bersih penawaran retensi", f"{'-' if manfaat < 0 else ''}${abs(manfaat):,.0f}")
         st.progress(min(max(skor, 0.0), 1.0))
 
         if skor >= THR:
